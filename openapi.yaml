@@ -1,0 +1,255 @@
+openapi: 3.0.3
+info:
+  title: CampusConnect RESTful API Gateway
+  description: >-
+    Authoritative API Gateway specification for Campus Information and
+    Third-Party Service Integration using Laravel and MySQL.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8000/api/v1
+    description: Local Development Gateway
+paths:
+  /auth/register:
+    post:
+      summary: Register a new user
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password, password_confirmation]
+              properties:
+                name: { type: string, example: "Alex Johnson" }
+                email: { type: string, format: email, example: "alex@campus.test" }
+                password: { type: string, format: password, example: "secret1234" }
+                password_confirmation: { type: string, format: password, example: "secret1234" }
+                role: { type: string, enum: [student, staff, admin], default: student }
+      responses:
+        '201':
+          description: User registered successfully
+        '422':
+          description: Validation error
+
+  /auth/login:
+    post:
+      summary: Login and obtain a Bearer token
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email, example: "admin@example.test" }
+                password: { type: string, format: password, example: "password" }
+      responses:
+        '200':
+          description: Authentication successful
+        '422':
+          description: Invalid credentials
+
+  /auth/me:
+    get:
+      summary: Get current authenticated user profile
+      tags: [Authentication]
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: User profile
+        '401':
+          description: Unauthenticated
+
+  /auth/logout:
+    post:
+      summary: Revoke access token
+      tags: [Authentication]
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Logged out successfully
+
+  /events:
+    get:
+      summary: List campus events with pagination and filtering
+      tags: [Events]
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: per_page
+          in: query
+          schema: { type: integer, default: 15, maximum: 100 }
+        - name: location
+          in: query
+          schema: { type: string }
+        - name: starts_after
+          in: query
+          schema: { type: string, format: date-time }
+        - name: starts_before
+          in: query
+          schema: { type: string, format: date-time }
+      responses:
+        '200':
+          description: Paginated collection of events
+    post:
+      summary: Create an event (Staff / Admin)
+      tags: [Events]
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, starts_at, ends_at]
+              properties:
+                title: { type: string }
+                description: { type: string }
+                location: { type: string }
+                starts_at: { type: string, format: date-time }
+                ends_at: { type: string, format: date-time }
+      responses:
+        '201':
+          description: Event created
+        '403':
+          description: Forbidden (Students cannot create events)
+        '422':
+          description: Validation error
+
+  /events/{id}:
+    get:
+      summary: Get single event details
+      tags: [Events]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Event details
+        '404':
+          description: Event not found
+    patch:
+      summary: Update event (Creator / Admin)
+      tags: [Events]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Event updated
+        '403':
+          description: Forbidden
+    delete:
+      summary: Delete event (Creator / Admin)
+      tags: [Events]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Event deleted
+
+  /announcements:
+    get:
+      summary: List campus announcements
+      tags: [Announcements]
+      responses:
+        '200':
+          description: Collection of announcements
+    post:
+      summary: Create announcement (Staff / Admin)
+      tags: [Announcements]
+      security:
+        - BearerAuth: []
+      responses:
+        '201':
+          description: Announcement created
+
+  /dashboard:
+    get:
+      summary: Unified campus and third-party aggregated dashboard
+      tags: [Dashboard]
+      parameters:
+        - name: latitude
+          in: query
+          schema: { type: number }
+        - name: longitude
+          in: query
+          schema: { type: number }
+      responses:
+        '200':
+          description: Aggregated data from internal and external providers
+
+  /integrations/weather:
+    get:
+      summary: Get campus weather from Open-Meteo
+      tags: [Integrations]
+      responses:
+        '200':
+          description: Current temperature, conditions, and wind speed
+
+  /integrations/github/repositories:
+    get:
+      summary: Query GitHub developer repositories
+      tags: [Integrations]
+      responses:
+        '200':
+          description: Top repositories matching query
+
+  /integrations/x/posts:
+    get:
+      summary: Retrieve recent X social posts
+      tags: [Integrations]
+      responses:
+        '200':
+          description: Recent posts
+        '503':
+          description: Provider not configured
+
+  /integrations/google/calendar/events:
+    get:
+      summary: Retrieve Google Calendar events
+      tags: [Integrations]
+      responses:
+        '200':
+          description: Calendar events
+        '503':
+          description: Provider not configured
+
+  /integrations/jsonplaceholder/posts:
+    get:
+      summary: List simulated posts from JSONPlaceholder
+      tags: [Integrations]
+      responses:
+        '200':
+          description: Post collection
+    post:
+      summary: Simulate creating a post
+      tags: [Integrations]
+      responses:
+        '201':
+          description: Simulated created post
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: Sanctum Token
