@@ -4,7 +4,7 @@
 
 In traditional campus and enterprise distributed architectures, client applications (web dashboards, iOS/Android mobile applications, third-party portals) are often forced to communicate directly with multiple disparate internal systems and external cloud providers.
 
-### The Fragmented "Direct-to-Provider" Architecture:
+### The "Direct-to-Provider" Architecture:
 
 ```text
                ┌─────────────────────────────────────────────────┐
@@ -19,9 +19,9 @@ In traditional campus and enterprise distributed architectures, client applicati
                └────────┘  └────────┘  └─────────┘  └───────────────┘
 ```
 
-### Critical Flaws of Direct Client Integration:
+### Flaws of Direct Client Integration:
 1. **Proliferation of Credentials:** Mobile devices must store and refresh 4–6 separate API keys, secrets, and OAuth tokens, drastically increasing the attack surface.
-2. **Excessive Network Roundtrips & Battery Drain:** A mobile client on cellular data must establish multiple TLS handshakes with different domains, degrading device performance and inflating latency.
+2. **Excessive Network Roundtrips & Battery Drain:** A mobile client on cellular data must make multiple TLS handshakes with different domains, degrading device performance and inflating latency.
 3. **Severe Coupling & Fragility:** When a third-party provider alters its API schema or deprecates an endpoint (as observed with Dark Sky), every mobile app in circulation breaks until updated and distributed via app stores.
 4. **No Centralized Rate Limiting or Caching:** If 5,000 campus students open the app simultaneously, external rate limits are immediately breached.
 

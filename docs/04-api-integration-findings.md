@@ -221,3 +221,35 @@ This document records empirical observations and technical findings obtained dur
     ```
 * **Advantages:** Industry-standard enterprise scheduling integration.
 * **Limitations:** Requires complete OAuth 2.0 flow with public redirect URLs.
+
+---
+
+## 3. Empirical Test Execution Evidence
+
+To substantiate the live operational status of the CampusConnect API Gateway, empirical testing was executed via Thunder Client and HTTP client tooling against the running service. The following test artifacts provide visual verification of the implementation:
+
+### 3.1 Authentication & Token Issuance
+* **Test:** `POST /api/v1/auth/login`
+* **Evidence:** [`admin-login.png`](file:///c:/xampp/htdocs/campus%20connect/admin-login.png)
+* **Outcome:** Demonstrates successful submission of administrator credentials, validation passing, and Sanctum plain-text token generation (`200 OK`).
+
+### 3.2 Authenticated Profile Retrieval
+* **Test:** `GET /api/v1/auth/profile`
+* **Evidence:** [`admin-profile-detail.png`](file:///c:/xampp/htdocs/campus%20connect/admin-profile-detail.png)
+* **Outcome:** Validates stateless token authentication via `Authorization: Bearer {token}` header, correctly resolving the admin user record and associated role permissions.
+
+### 3.3 Event Resource Creation (Internal CRUD)
+* **Test:** `POST /api/v1/events`
+* **Evidence:** [`create-new-event.png`](file:///c:/xampp/htdocs/campus%20connect/create-new-event.png)
+* **Outcome:** Verifies authorized event scheduling with title, description, location, and ISO-8601 timestamp validation, returning HTTP `201 Created`.
+
+### 3.4 Campus Announcements Dispatch
+* **Test:** `GET /api/v1/announcements` / `POST /api/v1/announcements`
+* **Evidence:** [`announcement.PNG`](file:///c:/xampp/htdocs/campus%20connect/announcement.PNG)
+* **Outcome:** Demonstrates campus-wide broadcast listing and publication with active status filtering.
+
+### 3.5 Third-Party Weather Provider Integration (Open-Meteo)
+* **Test:** `GET /api/v1/integrations/weather/current?latitude=6.5244&longitude=3.3792`
+* **Evidence:** [`Weather-info-openmateo.png`](file:///c:/xampp/htdocs/campus%20connect/Weather-info-openmateo.png)
+* **Outcome:** Demonstrates live upstream HTTP dispatch to Open-Meteo, JSON parsing, numeric WMO weather-code translation to human-readable condition ("Partly cloudy"), and delivery within the standardized CampusConnect envelope (`200 OK`).
+
